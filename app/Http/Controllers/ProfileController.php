@@ -51,6 +51,8 @@ class ProfileController extends Controller
             'daily_tasks_notification'          => $request->filled('daily_tasks_notification'),
             'mention_notification'              => $request->filled('mention_notification'),
             'escalated_ticket_notification'     => $request->filled('escalated_ticket_notification'),
+            'new_idea_notification'             => $request->filled('new_idea_notification'),
+            'ticket_rated_notification'         => $request->filled('ticket_rated_notification'),
         ];
     }
 }

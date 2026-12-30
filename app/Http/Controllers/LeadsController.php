@@ -43,7 +43,10 @@ class LeadsController extends Controller
             'phone' => 'nullable|unique:leads',
         ]);
 
-        $lead = Lead::create(request()->except(['tags', 'team_id']))->attachTags(request('tags'));
+        $lead = Lead::create(request()->only([
+            'name', 'company', 'username', 'email', 'phone',
+            'address', 'city', 'country', 'postal_code', 'body',
+        ]))->attachTags(request('tags'));
         if (request('team_id')) {
             $lead->assignToTeam(request('team_id'));
         }

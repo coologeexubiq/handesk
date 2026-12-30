@@ -10,6 +10,10 @@ class AttachmentsController extends Controller
 {
     public function show($filename)
     {
-        return Storage::download("attachments/{$filename}");
+        $filename = basename($filename);
+        abort_unless(preg_match('/^[A-Za-z0-9_.-]+$/', $filename), 404);
+        abort_unless(Storage::exists("public/attachments/{$filename}"), 404);
+
+        return Storage::download("public/attachments/{$filename}");
     }
 }

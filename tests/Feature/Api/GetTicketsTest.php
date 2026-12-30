@@ -7,6 +7,7 @@ use App\Notifications\TicketAssigned;
 use App\Notifications\TicketCreated;
 use App\Requester;
 use App\Ticket;
+use Illuminate\Http\Response;
 use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -106,4 +107,28 @@ class GetTicketsTest extends TestCase
         $this->assertCount(2, $response->json()["data"]["comments"] );
     }
 
+    /** @test */
+    public function ticket_api_includes_ticket_and_comment_attachments()
+    {
+        $ticket = factory(Ticket::class)->create();
+        $ticket->attachments()->create(["path" => "ticket-file.png"]);
+        $comment = $ticket->comments()->create(factory(Comment::class)->make()->setAppends([])->toArray());
+        $comment->attachments()->create(["path" => "comment-file.pdf"]);
+
+        $response = $this->get("api/tickets/{$ticket->id}", ["token" => 'the-api-token']);
+
+        $response->assertStatus(Response::HTTP_OK);
+        $response->assertJsonPath("data.attachments.0.path", "ticket-file.png");
+        $response->assertJsonPath("data.comments.0.attachments.0.path", "comment-file.pdf");
+    }
+
+    /** @test */
+    public function api_is_unavailable_when_no_token_is_configured()
+    {
+        config(["handesk.api_token" => null]);
+
+        $response = $this->get("api/tickets?requester=requesterName", ["token" => 'the-api-token']);
+
+        $response->assertStatus(Response::HTTP_FORBIDDEN);
+    }
 }

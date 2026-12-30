@@ -143,7 +143,11 @@ class ProfileTest extends TestCase
             ['ticket_updated_notification'],
             ['new_lead_notification'],
             ['lead_assigned_notification'],
-            ['daily_tasks_notification']
+            ['daily_tasks_notification'],
+            ['new_idea_notification'],
+            ['ticket_rated_notification'],
+            ['mention_notification'],
+            ['escalated_ticket_notification']
         ];
     }
 }

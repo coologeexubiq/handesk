@@ -20,8 +20,10 @@
             <div id="popupContent"></div>
         </div>
 {{--        @include('layouts.header')--}}
-        @include('layouts.tinyHeader')
-        @include('layouts.sidebar')
+        @auth
+            @include('layouts.tinyHeader')
+            @include('layouts.sidebar')
+        @endauth
         <div class="content container-fluid">
             @include('components.errors')
             @yield('content')

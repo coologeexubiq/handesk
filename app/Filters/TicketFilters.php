@@ -13,7 +13,7 @@ class TicketFilters
         collect($filters)->filter(function ($value, $filter) use ($availableFields) {
             return in_array($filter, $availableFields);
         })->each(function ($value, $filter) use (&$query) {
-            $query = $query->where($filter, $value);
+            $query = $query->where($query->qualifyColumn($filter), $value);
         });
 
         return $query;

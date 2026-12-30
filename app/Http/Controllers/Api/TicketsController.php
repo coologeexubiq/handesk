@@ -26,7 +26,7 @@ class TicketsController extends ApiController
 
     public function show(Ticket $ticket)
     {
-        return $this->respond($ticket->load('requester', 'comments'));
+        return $this->respond($ticket->load('requester', 'attachments', 'comments.attachments'));
     }
 
     public function store()

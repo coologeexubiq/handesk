@@ -175,4 +175,20 @@ class LeadsBackTest extends TestCase
         $response->assertSessionHasErrors(["phone"]);
         $this->assertEquals(1, Lead::count() );
     }
+
+    /** @test */
+    public function creating_a_lead_ignores_unknown_request_fields()
+    {
+        $user = factory(User::class)->states('admin')->create();
+
+        $response = $this->actingAs($user)->post("leads", [
+            "name"  => "A new lead",
+            "email" => "new-lead@email.com",
+            "q"     => "unexpected",
+        ]);
+
+        $lead = Lead::where("email", "new-lead@email.com")->first();
+        $response->assertRedirect(route("leads.show", $lead));
+        $this->assertEquals("A new lead", $lead->name);
+    }
 }

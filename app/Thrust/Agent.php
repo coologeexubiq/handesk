@@ -16,6 +16,7 @@ class Agent extends Resource
     public static $search       = ['name', 'email'];
     public static $defaultSort  = 'updated_at';
     public static $defaultOrder = 'desc';
+    public static $gate         = 'see-admin';
 
     public function fields()
     {
