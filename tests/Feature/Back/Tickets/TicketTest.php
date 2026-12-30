@@ -174,7 +174,7 @@ class TicketTest extends TestCase
     /** @test */
     public function can_add_a_tag(){
         $user   = factory(User::class)->create();
-        $ticket = factory(Ticket::class)->create();
+        $ticket = factory(Ticket::class)->create(["user_id" => $user->id]);
 
         $response = $this->actingAs($user)->post("tickets/{$ticket->id}/tags", ["tag" => "Hello world"]);
 
@@ -185,7 +185,7 @@ class TicketTest extends TestCase
     /** @test */
     public function can_detach_a_tag(){
         $user   = factory(User::class)->create();
-        $ticket = factory(Ticket::class)->create();
+        $ticket = factory(Ticket::class)->create(["user_id" => $user->id]);
         $ticket->attachTags(["hello","world"]);
         $this->assertCount(2, $ticket->tags);
 
@@ -243,7 +243,7 @@ class TicketTest extends TestCase
         Notification::fake();
         $user        = factory(User::class)->create();
         $assistant   = factory(Assistant::class)->create();
-        $ticket      = factory(Ticket::class)->create();
+        $ticket      = factory(Ticket::class)->create(["user_id" => $user->id]);
 
         $response = $this->actingAs($user)->post("tickets/{$ticket->id}/escalate");
 
@@ -262,7 +262,7 @@ class TicketTest extends TestCase
     /** @test */
     public function can_unescalate_ticket(){
         $user   = factory(User::class)->create();
-        $ticket = factory(Ticket::class)->create(["level" => 1]);
+        $ticket = factory(Ticket::class)->create(["level" => 1, "user_id" => $user->id]);
 
         $response = $this->actingAs($user)->delete("tickets/{$ticket->id}/escalate");
 

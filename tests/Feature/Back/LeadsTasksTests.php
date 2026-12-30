@@ -20,7 +20,7 @@ class LeadsTasksTest extends TestCase
     /** @test */
     public function can_create_a_task(){
         $user = factory(User::class)->create();
-        $lead = factory(Lead::class)->create();
+        $lead = factory(Lead::class)->create(["user_id" => $user->id]);
 
         $response = $this->actingAs($user)->post("leads/{$lead->id}/tasks",["body" => "My first task"] );
 
@@ -37,7 +37,7 @@ class LeadsTasksTest extends TestCase
     /** @test */
     public function can_complete_a_task(){
         $user = factory(User::class)->create();
-        $task = factory(Task::class)->create();
+        $task = factory(Task::class)->create(["user_id" => $user->id]);
         $this->assertFalse((bool)$task->completed);
 
         $response = $this->actingAs($user)->put("tasks/{$task->id}",["completed" => true] );

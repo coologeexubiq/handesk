@@ -8,6 +8,7 @@ class LeadTagsController extends Controller
 {
     public function store(Lead $lead)
     {
+        $this->authorize('update', $lead);
         $lead->attachTags([request('tag')]);
 
         return response()->json();
@@ -15,6 +16,7 @@ class LeadTagsController extends Controller
 
     public function destroy(Lead $lead, $tag)
     {
+        $this->authorize('update', $lead);
         $lead->detachTag($tag);
 
         return response()->json();

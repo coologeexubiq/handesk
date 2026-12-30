@@ -8,6 +8,7 @@ class TicketsTagsController extends Controller
 {
     public function store(Ticket $ticket)
     {
+        $this->authorize('update', $ticket);
         $ticket->attachTags([request('tag')]);
 
         return response()->json();
@@ -15,6 +16,7 @@ class TicketsTagsController extends Controller
 
     public function destroy(Ticket $ticket, $tag)
     {
+        $this->authorize('update', $ticket);
         $ticket->detachTag($tag);
 
         return response()->json();

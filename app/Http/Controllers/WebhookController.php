@@ -10,6 +10,10 @@ class WebhookController extends Controller
 {
     public function store()
     {
+        if (! $this->hasValidSecret()) {
+            abort(403, 'Invalid webhook secret');
+        }
+
         $issueId         = request('issue.id');
         $repository      = request('repository.full_name');
         $newStatus       = request('issue.state');
@@ -35,6 +39,18 @@ class WebhookController extends Controller
         }
 
         return $this->findAndUpdateTickets($issueId, $repository, $newStatus, $comment);
+    }
+
+    private function hasValidSecret()
+    {
+        $secret = config('services.bitbucket.webhook_secret');
+        if (! $secret) {
+            return false;
+        }
+
+        $provided = request()->header('X-Webhook-Secret') ?: request('secret');
+
+        return is_string($provided) && hash_equals($secret, $provided);
     }
 
     private function findAndUpdateTickets($issue_id, $repository, $newStatus, $comment)

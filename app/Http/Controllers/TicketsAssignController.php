@@ -8,6 +8,7 @@ class TicketsAssignController extends Controller
 {
     public function store(Ticket $ticket)
     {
+        $this->authorize('update', $ticket);
         if (request('team_id')) {
             $this->authorize('assignToTeam', $ticket);
             $ticket->assignToTeam(request('team_id'));

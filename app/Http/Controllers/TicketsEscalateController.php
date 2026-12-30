@@ -8,6 +8,7 @@ class TicketsEscalateController extends Controller
 {
     public function store(Ticket $ticket)
     {
+        $this->authorize('update', $ticket);
         $ticket->setLevel(1);
 
         return redirect()->route('tickets.index');
@@ -15,6 +16,7 @@ class TicketsEscalateController extends Controller
 
     public function destroy(Ticket $ticket)
     {
+        $this->authorize('update', $ticket);
         $ticket->setLevel(0);
 
         return redirect()->route('tickets.index');

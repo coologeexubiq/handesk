@@ -34,12 +34,15 @@ class TeamsController extends Controller
 
     public function edit(Team $team)
     {
+        $this->authorize('update', $team);
+
         return view('teams.edit', ['team' => $team]);
     }
 
    
     public function update(Team $team)
     {
+        $this->authorize('update', $team);
         $team->update([
             'name'              => request('name'),
             'email'             => request('email'),
@@ -52,9 +55,9 @@ class TeamsController extends Controller
 
     public function destroy(Team $team)
     {
-        
-     $Thisteam=Team::where('id',$team['id']);
-     $Thisteam->delete();
-     return redirect()->route('teams.index');
+        $this->authorize('delete', $team);
+        $team->delete();
+
+        return redirect()->route('teams.index');
     }
 }

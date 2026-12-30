@@ -22,7 +22,7 @@ class AddUuidToTicketsTable extends Migration
         foreach (Ticket::all() as $ticket) {
             $ticket->update(
                 [
-                    'u  uid' => Uuid::uuid4()->toString(),
+                    'uuid' => Uuid::uuid4()->toString(),
                 ]
             );
         }

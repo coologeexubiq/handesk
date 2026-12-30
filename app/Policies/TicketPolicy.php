@@ -59,7 +59,8 @@ class TicketPolicy
      */
     public function update(User $user, Ticket $ticket)
     {
-        return $ticket->user_id == $user->id;
+        return $ticket->user_id == $user->id ||
+               $user->teamsTickets()->pluck('id')->contains($ticket->id);
     }
 
     /**

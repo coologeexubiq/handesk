@@ -8,6 +8,7 @@ class LeadAssignController extends Controller
 {
     public function store(Lead $lead)
     {
+        $this->authorize('update', $lead);
         if (request('team_id')) {
             $this->authorize('assignToTeam', $lead);
             $lead->assignToTeam(request('team_id'));

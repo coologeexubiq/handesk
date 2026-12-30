@@ -24,7 +24,8 @@ class LeadsController extends Controller
 
     public function update(Lead $lead)
     {
-        $lead->update(request()->all());
+        $this->authorize('update', $lead);
+        $lead->update(request()->only(['name', 'email', 'phone', 'company', 'city', 'country']));
 
         return redirect()->route('leads.index');
     }

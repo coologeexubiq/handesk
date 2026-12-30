@@ -51,6 +51,7 @@ return [
         ],
         'user'            => env('BITBUCKET_USER'),
         'password'        => env('BITBUCKET_PASSWORD'),
+        'webhook_secret'  => env('BITBUCKET_WEBHOOK_SECRET'),
         'developersGroup' => 'Developers',
     ],
 

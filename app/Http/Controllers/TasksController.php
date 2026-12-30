@@ -17,6 +17,7 @@ class TasksController extends Controller
 
     public function destroy(Task $task)
     {
+        $this->authorize('delete', $task);
         $task->delete();
 
         return back();
@@ -24,6 +25,7 @@ class TasksController extends Controller
 
     public function update(Task $task)
     {
+        $this->authorize('update', $task);
         $task->update([
            'completed' => request('completed'),
         ]);

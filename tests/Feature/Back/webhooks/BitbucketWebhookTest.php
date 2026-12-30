@@ -18,6 +18,18 @@ class BitbucketWebhookTest extends TestCase
     use RefreshDatabase;
     use InteractsWithExceptionHandling;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['services.bitbucket.webhook_secret' => 'test-secret']);
+    }
+
+    private function postWebhook($payload)
+    {
+        return $this->withHeaders(['X-Webhook-Secret' => 'test-secret'])
+                    ->post('webhook/bitbucket', $payload);
+    }
+
     private function getPayload($issueId, $repository, $newStatus = 'open'){
         $json = file_get_contents(base_path() . '/tests/Feature/Back/webhooks/bitbucket_payload.json');
         $json = str_replace("{{issueId}}",      $issueId, $json);
@@ -38,7 +50,7 @@ class BitbucketWebhookTest extends TestCase
         $ticket->createIssue(new FakeIssueCreator(929), "revo-pos/revo-app");
         $this->assertCount(1, $ticket->fresh()->commentsAndNotes);
 
-        $response = $this->post('webhook/bitbucket', $payload);
+        $response = $this->postWebhook($payload);
 
         $response->assertStatus(Response::HTTP_OK);
         $this->assertCount(2, $ticket->fresh()->commentsAndNotes);
@@ -55,7 +67,7 @@ class BitbucketWebhookTest extends TestCase
           $ticket->createIssue(new FakeIssueCreator(929), "revo-pos/revo-app");
           $this->assertCount(1, $ticket->fresh()->commentsAndNotes);
 
-          $response = $this->post('webhook/bitbucket', $payload);
+          $response = $this->postWebhook($payload);
 
           $response->assertStatus(Response::HTTP_OK);
           $this->assertCount(2, $ticket->fresh()->commentsAndNotes);
@@ -66,7 +78,7 @@ class BitbucketWebhookTest extends TestCase
         {
             $payload = $this->getPayload(929, "revo-app", 'resolved');
 
-            $response = $this->post('webhook/bitbucket', $payload);
+            $response = $this->postWebhook($payload);
 
             $response->assertStatus(Response::HTTP_OK);
         }
@@ -74,7 +86,7 @@ class BitbucketWebhookTest extends TestCase
          /** @test */
           public function receiving_an_invalid_payload_does_not_crash()
           {
-              $response = $this->post('webhook/bitbucket', ["invalid" => "this is an invalid payload"]);
+              $response = $this->postWebhook(["invalid" => "this is an invalid payload"]);
               $response->assertStatus(Response::HTTP_OK);
           }
 
@@ -89,7 +101,7 @@ class BitbucketWebhookTest extends TestCase
 
                 $payload = $this->getPayload(929, "revo-app", 'closed');
 
-                $response = $this->post('webhook/bitbucket', $payload);
+                $response = $this->postWebhook($payload);
 
                 $response->assertStatus(Response::HTTP_OK);
                 $this->assertEquals(Idea::STATUS_CLOSED, $idea->fresh()->status);
@@ -104,7 +116,7 @@ class BitbucketWebhookTest extends TestCase
                 $ticket->createIssue(new FakeIssueCreator(513), "revo-pos/revo-retail");
                 $this->assertCount(1, $ticket->fresh()->commentsAndNotes);
 
-                $response = $this->call('POST','webhook/bitbucket', [], [], [], ["HTTP_Content-Type" => "application/json"], $payload);
+                $response = $this->call('POST','webhook/bitbucket', [], [], [], ["HTTP_Content-Type" => "application/json", "HTTP_X_WEBHOOK_SECRET" => "test-secret"], $payload);
 
                 $response->assertStatus(Response::HTTP_OK);
                 $this->assertCount(2, $ticket->fresh()->commentsAndNotes);

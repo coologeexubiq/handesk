@@ -54,6 +54,7 @@ class TicketsController extends Controller
 
     public function reopen(Ticket $ticket)
     {
+        $this->authorize('update', $ticket);
         $ticket->updateStatus(Ticket::STATUS_OPEN);
 
         return back();
@@ -61,6 +62,7 @@ class TicketsController extends Controller
 
     public function update(Ticket $ticket)
     {
+        $this->authorize('update', $ticket);
         $this->validate(request(), [
             'requester' => 'required|array',
             'priority'  => 'required|integer',
